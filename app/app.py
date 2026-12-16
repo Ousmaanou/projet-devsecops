@@ -18,3 +18,18 @@ def healthz():
 @app.get("/info")
 def info():
     return jsonify(auteur="Ousma", projet="projet-devsecops"), 200
+
+def calcul_sans_test(n):
+    total = 0
+    for i in range(n):
+        if i % 2 == 0:
+            total += i
+        else:
+            total -= 1
+    resultat = total * 2
+    if resultat > 100:
+        resultat = 100
+    elif resultat < 0:
+        resultat = 0
+    message = f"resultat {resultat}"
+    return message
