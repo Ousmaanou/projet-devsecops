@@ -1,0 +1,18 @@
+# git et l'environnement python local, inutiles dans l'image
+.git
+.venv
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+
+# les tests et les outils de dev ne vont pas en prod
+app/test_app.py
+app/requirements-dev.txt
+
+# le reste du depot
+docs/
+.github/
+deploy/
+*.md
