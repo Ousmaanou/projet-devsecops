@@ -1,0 +1,18 @@
+# Terraform (demande par les consignes)
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Python (demande par les consignes)
+__pycache__/
+.venv/
+.coverage
+coverage.xml
+
+# en plus : cles et fichiers perso
+.aws/
+credentials
+.env
+*.pem
+.DS_Store
+.vscode/
