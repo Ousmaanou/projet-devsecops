@@ -18,3 +18,7 @@ def healthz():
 @app.get("/info")
 def info():
     return jsonify(auteur="Ousma", projet="projet-devsecops"), 200
+
+def lister():
+    import subprocess
+    subprocess.run("ls", shell=True)
