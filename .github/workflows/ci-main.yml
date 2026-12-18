@@ -3,15 +3,12 @@ name: CI main
 on:
   push:
     branches: [main]
-    # le commit du robot ne touche que deploy/, sinon le workflow se relancerait en boucle
     paths-ignore:
       - "deploy/**"
 
-# ecriture pour committer le nouveau tag
 permissions:
   contents: write
 
-# un seul ci-main a la fois, pour pas que deux commits de tag se marchent dessus
 concurrency:
   group: ci-main
   cancel-in-progress: false
@@ -25,7 +22,6 @@ jobs:
     name: Build, scan et publication
     runs-on: ubuntu-latest
     steps:
-      # la deploy key permet au robot de pousser sur main malgre le ruleset
       - uses: actions/checkout@v4
         with:
           ssh-key: ${{ secrets.DEPLOY_KEY }}
@@ -64,7 +60,6 @@ jobs:
           echo "- Tag : \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Digest : \`${{ steps.build.outputs.digest }}\`" >> "$GITHUB_STEP_SUMMARY"
 
-      # version 0.35.0 : les anciennes versions de trivy-action ont ete piratees en mars 2026
       - name: Scan Trivy
         uses: aquasecurity/trivy-action@0.35.0
         with:
@@ -88,7 +83,17 @@ jobs:
           name: provenance
           path: provenance.json
 
-      # on arrive ici seulement si tout ce qui precede a reussi
+      - name: Installer cosign
+        uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: v2.6.5
+
+      - name: Signature cosign
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: cosign sign --yes --key env://COSIGN_PRIVATE_KEY "$IMAGE"
+
       - name: Mise a jour du tag pour staging
         run: |
           yq -i '.images[0].newTag = "${{ github.sha }}"' deploy/staging/kustomization.yaml

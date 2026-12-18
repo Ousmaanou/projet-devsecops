@@ -20,3 +20,4 @@ credentials
 # caches de pytest et ruff
 .pytest_cache/
 .ruff_cache/
+cosign.key
