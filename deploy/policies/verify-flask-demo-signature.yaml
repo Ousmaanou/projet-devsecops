@@ -1,0 +1,46 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-flask-demo-signature
+spec:
+  failurePolicy: Fail
+  validationActions: [Deny]
+  webhookConfiguration:
+    timeoutSeconds: 15
+  evaluation:
+    background:
+      enabled: false
+  validationConfigurations:
+    required: true
+    mutateDigest: true
+    verifyDigest: true
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [flask-staging, flask-prod]
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchImageReferences:
+    - glob: "975050353724.dkr.ecr.us-east-1.amazonaws.com/flask-demo*"
+  credentials:
+    providers: [amazon]
+  attestors:
+    - name: pipeline
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiIOB7e6FiHXkQAgAf7RE44ebtMO5
+            IN21SrePQOC7QMyIz/IT00YyLIZ58CkPlPHqssuXTs81nzXjADHISc/4SA==
+            -----END PUBLIC KEY-----
+  validations:
+    - expression: >-
+        images.containers.map(image,
+          verifyImageSignatures(image, [attestors.pipeline])
+        ).all(e, e > 0)
+      message: "Image refusée : signature cosign absente ou invalide"
