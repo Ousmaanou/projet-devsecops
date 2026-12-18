@@ -1,0 +1,38 @@
+name: Promotion prod
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote:
+    name: Promotion vers la prod
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire le tag de staging
+        id: tag
+        run: echo "tag=$(yq '.images[0].newTag' deploy/staging/kustomization.yaml)" >> "$GITHUB_OUTPUT"
+
+      - name: Ecrire le tag en prod
+        run: yq -i '.images[0].newTag = "${{ steps.tag.outputs.tag }}"' deploy/prod/kustomization.yaml
+
+      - name: Ouvrir la Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: promotion/prod-${{ steps.tag.outputs.tag }}
+          commit-message: "chore(prod): flask-demo -> ${{ steps.tag.outputs.tag }}"
+          title: "Promotion en prod : flask-demo ${{ steps.tag.outputs.tag }}"
+          body: |
+            Promotion de l'image qui tourne actuellement en staging.
+
+            - Tag promu : `${{ steps.tag.outputs.tag }}`
+            - Fichier modifie : `deploy/prod/kustomization.yaml`
+            - L'image n'est pas reconstruite : c'est exactement celle de staging, deja scannee et signee.
+
+            A relire avant de fusionner. Apres la fusion, Argo CD synchronise flask-prod.
+          delete-branch: true
