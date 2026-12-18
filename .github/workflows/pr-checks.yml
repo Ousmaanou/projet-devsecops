@@ -4,7 +4,6 @@ on:
   pull_request:
     branches: [main]
 
-# lecture du code, et des PR pour gitleaks
 permissions:
   contents: read
   pull-requests: read
@@ -46,7 +45,6 @@ jobs:
       - name: Installer les outils
         run: pip install -r app/requirements-dev.txt
 
-      # on exclut les tests, bandit prend les assert pour un risque
       - name: Bandit
         run: bandit -r app -x app/test_app.py
 
@@ -72,7 +70,6 @@ jobs:
     name: Secret detection
     runs-on: ubuntu-latest
     steps:
-      # fetch-depth 0 pour avoir tout l'historique, pas juste le dernier commit
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
