@@ -16,11 +16,9 @@ spec:
     spec:
       containers:
         - name: flask-demo
-          # kustomize remplace ce nom par l'image ECR avec le bon tag
           image: flask-demo
           ports:
             - containerPort: 8080
-          # kubernetes verifie /healthz avant d'envoyer du trafic, et redemarre le pod s'il ne repond plus
           readinessProbe:
             httpGet:
               path: /healthz
